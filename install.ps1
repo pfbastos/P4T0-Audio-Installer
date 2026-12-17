@@ -20,7 +20,7 @@ function Write-Banner {
 function Start-P4T0 {
     Write-Banner
 
-    $coreUrl = "$($P4T0.Repository)/raw/refs/heads/$($P4T0.Branch)/modules/core.ps1"
+    $coreUrl = "https://raw.githubusercontent.com/pfbastos/P4T0-Audio-Installer/main/modules/core.ps1"
 
     Write-Host "Baixando modulo principal..." -ForegroundColor Cyan
 
@@ -35,7 +35,7 @@ function Start-P4T0 {
     if (-not (Test-P4T0Administrator)) {
         Write-Host "Solicitando permissao de administrador..." -ForegroundColor Yellow
 
-        $command = "irm '$($P4T0.Repository)/raw/refs/heads/$($P4T0.Branch)/install.ps1' | iex"
+       $command = "irm 'https://raw.githubusercontent.com/pfbastos/P4T0-Audio-Installer/main/install.ps1' | iex"
 
         Start-Process powershell.exe -Verb RunAs -ArgumentList @(
             "-NoProfile",
