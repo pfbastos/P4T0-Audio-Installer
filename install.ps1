@@ -35,15 +35,15 @@ function Start-P4T0 {
     if (-not (Test-P4T0Administrator)) {
         Write-Host "Solicitando permissao de administrador..." -ForegroundColor Yellow
 
-       $command = "irm 'https://raw.githubusercontent.com/pfbastos/P4T0-Audio-Installer/main/install.ps1' | iex"
+       $scriptUrl = "https://raw.githubusercontent.com/pfbastos/P4T0-Audio-Installer/main/install.ps1"
 
-        Start-Process powershell.exe -Verb RunAs -ArgumentList @(
-            "-NoProfile",
-            "-ExecutionPolicy", "Bypass",
-            "-Command", $command
-        )
+Start-Process powershell.exe -Verb RunAs -ArgumentList @(
+    "-NoProfile",
+    "-ExecutionPolicy", "Bypass",
+    "-Command", "Invoke-Expression (Invoke-RestMethod '$scriptUrl')"
+)
 
-        return
+return
     }
 
     Initialize-P4T0
