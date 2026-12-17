@@ -21,6 +21,7 @@ function Start-P4T0 {
     Write-Banner
 
     $coreUrl = "https://raw.githubusercontent.com/pfbastos/P4T0-Audio-Installer/main/modules/core.ps1"
+    $coreUrl += "?v=" + [guid]::NewGuid().ToString()
 
     Write-Host "Baixando modulo principal..." -ForegroundColor Cyan
 
