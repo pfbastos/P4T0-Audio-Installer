@@ -5,6 +5,7 @@ $P4T0 = @{
     Name       = "P4T0 Audio"
     Version    = "0.1.0"
     Repository = "https://github.com/pfbastos/P4T0-Audio-Installer"
+    Branch     = "main"
 }
 
 function Write-Banner {
@@ -19,21 +20,27 @@ function Write-Banner {
 function Start-P4T0 {
     Write-Banner
 
-    $modulePath = Join-Path $PSScriptRoot "modules\core.ps1"
+    $coreUrl = "$($P4T0.Repository)/raw/refs/heads/$($P4T0.Branch)/modules/core.ps1"
 
-    if (-not (Test-Path $modulePath)) {
-        throw "Modulo principal nao encontrado: $modulePath"
+    Write-Host "Baixando modulo principal..." -ForegroundColor Cyan
+
+    $coreScript = Invoke-RestMethod -Uri $coreUrl
+
+    if ([string]::IsNullOrWhiteSpace($coreScript)) {
+        throw "Nao foi possivel baixar o modulo principal."
     }
 
-    . $modulePath
+    . ([scriptblock]::Create($coreScript))
 
     if (-not (Test-P4T0Administrator)) {
         Write-Host "Solicitando permissao de administrador..." -ForegroundColor Yellow
 
+        $command = "irm '$($P4T0.Repository)/raw/refs/heads/$($P4T0.Branch)/install.ps1' | iex"
+
         Start-Process powershell.exe -Verb RunAs -ArgumentList @(
             "-NoProfile",
             "-ExecutionPolicy", "Bypass",
-            "-File", "`"$PSCommandPath`""
+            "-Command", $command
         )
 
         return
