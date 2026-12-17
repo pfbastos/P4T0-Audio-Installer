@@ -1,66 +1,96 @@
+# install.ps1
 
 $ErrorActionPreference = "Stop"
 
 $P4T0 = @{
-    Name       = "P4T0 Audio"
-    Version    = "0.1.0"
-    Repository = "https://github.com/pfbastos/P4T0-Audio-Installer"
-    Branch     = "main"
+ Name = "P4T0 Audio"
+ Version = "0.1.0"
+ Repository = "https://github.com/pfbastos/P4T0-Audio-Installer"
+ Branch = "main"
 }
 
+param(
+    [switch]$Silent,
+    [switch]$Verbose,
+    [string]$Component
+)
+
 function Write-Banner {
-    Clear-Host
-    Write-Host ""
-    Write-Host "  P4T0 AUDIO" -ForegroundColor DarkYellow
-    Write-Host "  Installer v$($P4T0.Version)" -ForegroundColor White
-    Write-Host "  Windows 10/11 x64" -ForegroundColor Gray
-    Write-Host ""
+ Clear-Host
+ Write-Host ""
+ Write-Host " P4T0 AUDIO" -ForegroundColor DarkYellow
+ Write-Host " Installer v$($P4T0.Version)" -ForegroundColor White
+ Write-Host " Windows 10/11 x64" -ForegroundColor Gray
+ Write-Host ""
+}
+
+function Write-VerboseWriteLine {
+ if ($Verbose) {
+  Write-Host $args[0] -ForegroundColor Gray
+ }
 }
 
 function Start-P4T0 {
-    Write-Banner
+ Write-Banner
 
-    $coreUrl = "https://raw.githubusercontent.com/pfbastos/P4T0-Audio-Installer/main/modules/core.ps1"
-    $coreUrl += "?v=" + [guid]::NewGuid().ToString()
+ Write-VerboseWriteLine "Iniciando P4T0 Audio Installer..."
 
-    Write-Host "Baixando modulo principal..." -ForegroundColor Cyan
+ $coreUrl = "https://raw.githubusercontent.com/pfbastos/P4T0-Audio-Installer/main/modules/core.ps1"
+ $coreUrl += "?v=" + [guid]::NewGuid().ToString()
 
-    $coreScript = Invoke-RestMethod -Uri $coreUrl
+ Write-VerboseWriteLine "Baixando modulo principal..."
 
-    if ([string]::IsNullOrWhiteSpace($coreScript)) {
-        throw "Nao foi possivel baixar o modulo principal."
-    }
+ $coreScript = Invoke-RestMethod -Uri $coreUrl
 
-    . ([scriptblock]::Create($coreScript))
+ if ([string]::IsNullOrWhiteSpace($coreScript)) {
+  throw "Nao foi possivel baixar o modulo principal."
+ }
 
-    if (-not (Test-P4T0Administrator)) {
-        Write-Host "Solicitando permissao de administrador..." -ForegroundColor Yellow
+ . ([scriptblock]::Create($coreScript))
 
-       $scriptUrl = "https://raw.githubusercontent.com/pfbastos/P4T0-Audio-Installer/main/install.ps1"
+ if (-not (Test-P4T0Administrator)) {
+  Write-Host "Solicitando permissao de administrador..." -ForegroundColor Yellow
 
-Start-Process powershell.exe -Verb RunAs -ArgumentList @(
-    "-NoProfile",
-    "-ExecutionPolicy", "Bypass",
-    "-Command", "Invoke-Expression (Invoke-RestMethod '$scriptUrl')"
-)
+  $scriptUrl = "https://raw.githubusercontent.com/pfbastos/P4T0-Audio-Installer/main/install.ps1"
 
-return
-    }
+  Start-Process powershell.exe -Verb RunAs -ArgumentList @(
+   "-NoProfile",
+   "-ExecutionPolicy", "Bypass",
+   "-Command", "Invoke-Expression (Invoke-RestMethod '$scriptUrl')"
+  )
 
-    Initialize-P4T0
-    Write-P4T0Log "Verificando compatibilidade..."
-    Test-P4T0Compatibility
+  return
+ }
 
-    Write-Host ""
-    Write-Host "P4T0 Audio carregado com sucesso." -ForegroundColor Green
-    Read-Host "Pressione ENTER para sair"
+ # Se especificado um componente específico, passar para o core
+ if ($PSBoundParameters.ContainsKey('Component')) {
+  Write-VerboseWriteLine "Instalando componente especificado: $Component"
+  # O core.ps1 receberá este parâmetro via variável de ambiente ou arquivo temporário
+  $env:P4T0_TARGET_COMPONENT = $Component
+ }
+
+ Initialize-P4T0
+ Write-P4T0Log "Verificando compatibilidade..."
+ Test-P4T0Compatibility
+
+ Write-Host ""
+ Write-Host "P4T0 Audio carregado com sucesso." -ForegroundColor Green
+
+ if (-not $Silent) {
+  Read-Host "Pressione ENTER para sair"
+ }
 }
 
 try {
-    Start-P4T0
+ Start-P4T0
 }
 catch {
-    Write-Host ""
-    Write-Host "ERRO: $($_.Exception.Message)" -ForegroundColor Red
-    Read-Host "Pressione ENTER para sair"
+ Write-Host ""
+ Write-Host "ERRO: $($_.Exception.Message)" -ForegroundColor Red
+ if ($Verbose) {
+  Write-Host "StackTrace: $($_.ScriptStackTrace)" -ForegroundColor Gray
+ }
+ if (-not $Silent) {
+  Read-Host "Pressione ENTER para sair"
+ }
 }
