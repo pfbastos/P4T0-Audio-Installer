@@ -14,20 +14,24 @@ function Initialize-P4T0 {
 
     Write-P4T0Log "P4T0 Audio iniciado."
 
-try {
-    $componentsUrl = "https://raw.githubusercontent.com/pfbastos/P4T0-Audio-Installer/main/modules/components.ps1"
+    try {
+        $componentsUrl = "https://raw.githubusercontent.com/pfbastos/P4T0-Audio-Installer/main/modules/components.ps1"
+        $componentsUrl += "?v=" + [guid]::NewGuid().ToString()
 
-    $componentsScript = Invoke-RestMethod -Uri $componentsUrl -ErrorAction Stop
+        $componentsScript = Invoke-RestMethod -Uri $componentsUrl -ErrorAction Stop
 
-    . ([scriptblock]::Create($componentsScript))
+        if ([string]::IsNullOrWhiteSpace($componentsScript)) {
+            throw "Modulo de componentes vazio."
+        }
 
-    Initialize-P4T0Components
+        . ([scriptblock]::Create($componentsScript))
 
-}
-catch {
-    Write-P4T0Log "Erro ao carregar componentes: $($_.Exception.Message)" "ERROR"
-    throw
-}
+        Initialize-P4T0Components
+    }
+    catch {
+        Write-P4T0Log "Erro ao carregar componentes: $($_.Exception.Message)" "ERROR"
+        throw
+    }
 }
 
 function Write-P4T0Log {
