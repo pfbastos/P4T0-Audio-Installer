@@ -23,7 +23,6 @@ try {
 
     Initialize-P4T0Components
 
-    Write-P4T0Log "Modulo de componentes carregado." "SUCCESS"
 }
 catch {
     Write-P4T0Log "Erro ao carregar componentes: $($_.Exception.Message)" "ERROR"
