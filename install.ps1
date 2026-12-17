@@ -12,7 +12,8 @@ $P4T0 = @{
 param(
     [switch]$Silent,
     [switch]$Verbose,
-    [string]$Component
+    [string]$Component,
+    [string]$LocalInstallersPath
 )
 
 function Write-Banner {
@@ -62,10 +63,15 @@ function Start-P4T0 {
   return
  }
 
- # Se especificado um componente específico, passar para o core
+ # Definir caminho de instaladores locais se fornecido
+ if ($PSBoundParameters.ContainsKey('LocalInstallersPath')) {
+  Write-VerboseWriteLine "Definindo caminho de instaladores locais: $LocalInstallersPath"
+  $env:P4T0_LOCAL_INSTALLERS = $LocalInstallersPath
+ }
+
+ # Se especificado um componente específico, definir variável de ambiente
  if ($PSBoundParameters.ContainsKey('Component')) {
   Write-VerboseWriteLine "Instalando componente especificado: $Component"
-  # O core.ps1 receberá este parâmetro via variável de ambiente ou arquivo temporário
   $env:P4T0_TARGET_COMPONENT = $Component
  }
 
